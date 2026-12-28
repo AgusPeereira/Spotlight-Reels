@@ -45,7 +45,7 @@ Si la ruta está mal escrita, la web muestra el isotipo en su lugar, así que nu
 
 1. Home → **Packages** → **Order Pro**.
 2. Completá las etapas **Player → Video → Footage → Permissions**. Si falta algo, **Continue** te marca qué.
-3. En **Payment**, revisá el resumen, marcá la casilla y tocá **Pay $149 with PayPal**: se abre PayPal con el monto correcto. **No pagues**: volvé atrás.
+3. En **Payment**, revisá el resumen, marcá la casilla y tocá **Pay $147 with PayPal**: se abre PayPal con el monto correcto. **No pagues**: volvé atrás.
 4. Tenés que ver tu número de pedido (ej. `SR-7K2FP`) y el botón para pagar.
 
 Con `npm run dev` el pedido **no se manda** a Google (las respuestas aparecen en la consola del navegador). En la web publicada sí se manda: vas a ver una fila nueva en tu planilla.

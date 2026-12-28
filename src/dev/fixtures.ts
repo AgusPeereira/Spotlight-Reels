@@ -31,7 +31,7 @@ export function applyFixture(site: SiteConfig) {
       {
         ...site.packs[0],
         name: 'Starter Recruiting Package',
-        price: 99,
+        price: 97,
         outcome: "Get on coaches' radar before the spring ID camp and showcase season starts.",
         paypalUrl: '', // Plan B: factura por email
       },

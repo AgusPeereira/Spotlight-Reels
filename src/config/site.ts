@@ -112,7 +112,7 @@ export const site = {
     {
       id: 'starter',
       name: 'Starter',
-      price: 99,
+      price: 97,
       outcome: "Get on coaches' radar.",
       includes: [
         'Recruiting Cut (2–3 min, up to 20 clips)',
@@ -125,7 +125,7 @@ export const site = {
     {
       id: 'pro',
       name: 'Pro',
-      price: 149,
+      price: 147,
       outcome: 'Get recruited, and look the part online.',
       includes: [
         'Recruiting Cut (3–5 min, up to 40 clips)',
@@ -142,7 +142,7 @@ export const site = {
     {
       id: 'elite',
       name: 'Elite',
-      price: 249,
+      price: 247,
       outcome: 'For players with full games to show.',
       includes: [
         'Everything in Pro',
