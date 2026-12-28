@@ -42,7 +42,7 @@ function OrderContent({ pack }: { pack: Pack }) {
   const [reached, setReached] = useState(0); // hasta qué etapa llegó
   const [sentNumber, setSentNumber] = useState(() => {
     const sent = readSentOrder();
-    return sent?.pack === pack.id ? sent.number : '';
+    return sent?.pack === pack.id && !sent.paid ? sent.number : '';
   });
   const titleRef = useRef<HTMLHeadingElement>(null);
 

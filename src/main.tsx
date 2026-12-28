@@ -26,6 +26,7 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/order/:pack', element: <Order /> },
       { path: '/thank-you', element: <ThankYou /> },
+      { path: '/payment-received', element: <ThankYou fromPaypal /> },
       { path: '/terms', element: <Terms /> },
       { path: '/privacy', element: <Privacy /> },
       { path: '/refunds', element: <Refunds /> },

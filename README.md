@@ -106,7 +106,7 @@ Ese selector no aparece en la web publicada.
    ```
 
    Vercel vuelve a publicar solo en cada `git push`.
-7. En PayPal, si tus links de pago tienen la opción de "página de regreso", poné `https://TU-DIRECCION/thank-you`.
+7. En PayPal, editá cada uno de los 3 links de pago: pestaña **Confirmation** → activá **Auto-return** → `https://TU-DIRECCION/payment-received`.
 8. Probá el link compartiéndolo por WhatsApp: tiene que aparecer la imagen de la marca.
 
 ## Páginas legales

@@ -39,8 +39,9 @@ export const site = {
   name: 'Spotlight Reels',
   url: siteUrl,
 
-  // Página de regreso para tus links de PayPal, si tu cuenta lo permite.
-  thankYouUrl: `${siteUrl}/thank-you`,
+  // Página a la que PayPal trae al cliente después de pagar ("Payment received").
+  // Va en PayPal, en cada uno de los 3 links: pestaña Confirmation → Auto-return.
+  paymentReceivedUrl: `${siteUrl}/payment-received`,
 
   // Link directo al Google Form. En /thank-you queda como respaldo para quien
   // pagó sin completar sus datos en la web. Vacío = "We'll email you the order form".
