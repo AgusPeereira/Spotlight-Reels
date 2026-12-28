@@ -1,67 +1,129 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
-import { getPack, site, type Pack } from '../config/site';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { getPack, type Pack } from '../config/site';
 import { useSeo } from '../hooks/useSeo';
 import ContactHelp from '../components/ContactHelp';
-import Ring from '../components/Ring';
-import styles from './Order.module.css';
+import {
+  clearSentOrder,
+  emptyOrder,
+  readSentOrder,
+  stepNames,
+  validateStep,
+  type OrderData,
+  type OrderErrors,
+} from '../order/orderData';
+import { FootageStep, PermissionsStep, PlayerStep, VideoStep } from '../order/steps';
+import PaymentStep, { OrderSent } from '../order/PaymentStep';
+import styles from '../order/Order.module.css';
 
-const nextSteps = [
-  { title: 'You pay', text: 'Securely through PayPal, with your PayPal account or a card.' },
-  { title: 'You fill out a 5-minute form', text: 'Your footage link and your details.' },
-  { title: 'You get your videos', text: 'By email, with edits included.' },
-];
+const PAYMENT = stepNames.length - 1;
 
-// Arma el email del Plan B (cuando no hay link de PayPal para ese paquete)
-function invoiceMailto(pack: Pack) {
-  const subject = `PayPal invoice request – ${pack.name} pack ($${pack.price})`;
-  const body = [
-    'Hi Spotlight Reels,',
-    '',
-    `I'd like to order the ${pack.name} pack ($${pack.price} USD). Please send me a PayPal invoice.`,
-    '',
-    "Player's name: ",
-    'Position: ',
-    'Grad year: ',
-    '',
-    'Thanks!',
-  ].join('\n');
-  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
-// Página para pagar un paquete: /order/starter, /order/pro, /order/elite
+// Compra por etapas: /order/starter, /order/pro, /order/elite
 export default function Order() {
   const { pack: packId } = useParams();
   const pack = getPack(packId);
 
   useSeo(
     pack ? `Order ${pack.name} | Spotlight Reels` : 'Order | Spotlight Reels',
-    'Review your pack and pay securely with PayPal. No account needed.',
+    'Tell us about the player, share your footage and pay securely with PayPal.',
   );
 
   // Si el paquete no existe, volvemos a la sección de paquetes
   if (!pack) return <Navigate to="/#packages" replace />;
 
-  return <OrderContent pack={pack} />;
+  return <OrderContent key={pack.id} pack={pack} />;
 }
 
 function OrderContent({ pack }: { pack: Pack }) {
-  const [agreed, setAgreed] = useState(false);
-  const [showError, setShowError] = useState(false);
-  const checkboxRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [data, setData] = useState<OrderData>(emptyOrder);
+  const [errors, setErrors] = useState<OrderErrors>({});
+  const [reached, setReached] = useState(0); // hasta qué etapa llegó
+  const [sentNumber, setSentNumber] = useState(() => {
+    const sent = readSentOrder();
+    return sent?.pack === pack.id ? sent.number : '';
+  });
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  const hasPaypal = pack.paypalUrl.trim() !== '';
+  // La etapa va en el historial: el botón "atrás" del celular vuelve una etapa
+  const wanted = Number(location.state?.step ?? 0);
+  const step = sentNumber ? PAYMENT : Math.min(wanted, reached);
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!agreed) {
-      setShowError(true);
-      checkboxRef.current?.focus();
-      return;
-    }
-    // PayPal se abre en la misma pestaña; el Plan B abre el email
-    window.location.assign(hasPaypal ? pack.paypalUrl : invoiceMailto(pack));
+  // Al cambiar de etapa, el lector de pantalla y el teclado siguen desde el título
+  const lastStep = useRef(step);
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    titleRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  // Aviso del navegador si cierra o recarga con datos sin mandar
+  const unsaved = data !== emptyOrder && !sentNumber;
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [unsaved]);
+
+  function set(changes: Partial<OrderData>) {
+    setData((d) => ({ ...d, ...changes }));
+    // Al corregir un campo, se borra su error
+    setErrors((e) => {
+      const next = { ...e };
+      for (const key of Object.keys(changes)) delete next[key as keyof OrderData];
+      return next;
+    });
   }
+
+  function goTo(next: number) {
+    setErrors({});
+    setReached((r) => Math.max(r, next));
+    navigate(location.pathname, { state: { step: next } });
+  }
+
+  // Muestra los errores de una etapa y lleva el foco al primero
+  function showErrors(found: OrderErrors) {
+    setErrors(found);
+    document.getElementById(Object.keys(found)[0])?.focus();
+  }
+
+  function handleContinue() {
+    const found = validateStep(step, data);
+    if (Object.keys(found).length) showErrors(found);
+    else goTo(step + 1);
+  }
+
+  // Antes de mandar: si algo quedó incompleto, vuelve a esa etapa
+  function isComplete() {
+    for (let s = 0; s < PAYMENT; s++) {
+      const found = validateStep(s, data);
+      if (Object.keys(found).length) {
+        goTo(s);
+        setErrors(found);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function restart() {
+    clearSentOrder();
+    setSentNumber('');
+    setData(emptyOrder);
+    setReached(0);
+    navigate(location.pathname, { replace: true });
+  }
+
+  const titles = [
+    'Who is the player?',
+    'What is the video for?',
+    'Share your footage',
+    'Your details',
+    sentNumber ? 'Finish your payment' : 'Review and pay',
+  ];
+  const stepProps = { data, errors, set, pack };
 
   return (
     <div className={`container ${styles.page}`}>
@@ -70,129 +132,112 @@ function OrderContent({ pack }: { pack: Pack }) {
       </Link>
 
       <div className={styles.layout}>
-        {/* Resumen del paquete */}
-        <section aria-labelledby="order-title">
-          <h1 id="order-title" className={styles.title}>
-            {pack.name} <em>pack</em>
-          </h1>
-          <p className={styles.outcome}>{pack.outcome}</p>
-
-          <div className={styles.summary}>
-            <div className={styles.priceRow}>
-              <span>Total</span>
-              <strong className={styles.price}>
-                ${pack.price} <span>USD</span>
-              </strong>
-            </div>
-            <h2 className={styles.subhead}>What’s included</h2>
-            <ul className={styles.includes}>
-              {pack.includes.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <div className={styles.deliveryRow}>
-              <span>Delivery</span>
-              <strong>{pack.delivery}</strong>
-            </div>
-            <p className={styles.fine}>
-              Delivery time starts once we have your complete footage and details.
-            </p>
+        <div>
+          <div className={styles.head}>
+            <h1 className={styles.title}>
+              {pack.name} <em>pack</em>
+            </h1>
+            <strong className={styles.price}>
+              ${pack.price} <span>USD</span>
+            </strong>
           </div>
 
-          <h2 className={styles.subhead}>What happens next</h2>
-          <ol className={styles.steps}>
-            {nextSteps.map((s, i) => (
-              <li key={s.title}>
-                <span className={styles.stepMarker} aria-hidden="true">
-                  <span>{i + 1}</span>
-                  <Ring width={34} />
-                </span>
-                <div>
-                  <strong>{s.title}</strong>
-                  <p className="muted">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+          <Progress step={step} canGoBack={!sentNumber} goTo={goTo} />
 
-        {/* Caja de pago */}
-        <div className={styles.side}>
-          <form className={styles.payBox} onSubmit={handleSubmit} noValidate>
-            <label className={styles.agree}>
-              <input
-                ref={checkboxRef}
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => {
-                  setAgreed(e.target.checked);
-                  if (e.target.checked) setShowError(false);
-                }}
-                aria-invalid={showError}
-                aria-describedby={showError ? 'agree-error' : undefined}
-                required
-              />
-              <span>
-                I agree to the{' '}
-                <Link to="/terms" target="_blank" className="text-link">
-                  Terms of Service
-                </Link>{' '}
-                and the{' '}
-                <Link to="/refunds" target="_blank" className="text-link">
-                  Refund Policy
-                </Link>
-                . I understand all sales are final, except as stated in the Refund Policy.
-              </span>
-            </label>
-            {showError && (
-              <p id="agree-error" className={styles.error} role="alert">
-                Please check the box to continue.
-              </p>
+          <form
+            className={styles.box}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (step < PAYMENT) handleContinue();
+            }}
+          >
+            <h2 ref={titleRef} tabIndex={-1} className={styles.stepTitle}>
+              {titles[step]}
+            </h2>
+
+            <div key={step} className={styles.stepBody}>
+              {step === 0 && <PlayerStep {...stepProps} />}
+              {step === 1 && <VideoStep {...stepProps} />}
+              {step === 2 && <FootageStep {...stepProps} />}
+              {step === 3 && <PermissionsStep {...stepProps} />}
+              {step === PAYMENT &&
+                (sentNumber ? (
+                  <OrderSent number={sentNumber} pack={pack} onRestart={restart} />
+                ) : (
+                  <PaymentStep data={data} pack={pack} goTo={goTo} isComplete={isComplete} onSent={setSentNumber} />
+                ))}
+            </div>
+
+            {!sentNumber && (
+              <div className={styles.actions}>
+                {step > 0 && (
+                  <button type="button" className="btn btn-secondary" onClick={() => goTo(step - 1)}>
+                    Back
+                  </button>
+                )}
+                {step < PAYMENT && (
+                  <button type="submit" className="btn btn-primary">
+                    Continue
+                  </button>
+                )}
+              </div>
             )}
-
-            <button type="submit" className="btn btn-primary btn-lg btn-block">
-              {hasPaypal ? `Pay $${pack.price} with PayPal` : 'Request a PayPal invoice'}
-            </button>
-
-            {hasPaypal ? (
-              <p className={styles.secure}>
-                <LockIcon />
-                Pay with your PayPal account or a debit/credit card. Secure checkout by PayPal.
-              </p>
-            ) : (
-              <p className={styles.secure}>
-                We’ll email you a PayPal invoice for ${pack.price} USD. Prefer Instagram?{' '}
-                <a
-                  href={site.instagram.dmUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-link"
-                >
-                  Message us there
-                </a>
-                .
-              </p>
-            )}
-
-            <Link to={`/thank-you?pack=${pack.id}`} className={styles.already}>
-              Already paid? Fill out the order form →
-            </Link>
           </form>
-
-          <ContactHelp />
         </div>
+
+        <aside className={styles.side} aria-label="Your pack">
+          <PackSummary pack={pack} />
+          <ContactHelp />
+        </aside>
       </div>
     </div>
   );
 }
 
-function LockIcon() {
+// Barra de etapas. Las que ya pasaste se pueden tocar para volver.
+function Progress({ step, canGoBack, goTo }: { step: number; canGoBack: boolean; goTo: (s: number) => void }) {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="lock">
-      <path
-        fill="currentColor"
-        d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z"
-      />
-    </svg>
+    <nav aria-label="Order steps" className={styles.progress}>
+      <p className={styles.progressText}>
+        Step {step + 1} of {stepNames.length}: <strong>{stepNames[step]}</strong>
+      </p>
+      <ol>
+        {stepNames.map((name, i) => (
+          <li key={name} data-state={i < step ? 'done' : i === step ? 'current' : 'next'}>
+            <button
+              type="button"
+              disabled={i >= step || !canGoBack}
+              aria-current={i === step ? 'step' : undefined}
+              onClick={() => goTo(i)}
+            >
+              <span className={styles.bar} aria-hidden="true" />
+              <span className={styles.stepName}>{name}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function PackSummary({ pack }: { pack: Pack }) {
+  return (
+    <div className={styles.summary}>
+      <p className={styles.outcome}>{pack.outcome}</p>
+      <h2 className={styles.subhead}>What’s included</h2>
+      <ul className={styles.includes}>
+        {pack.includes.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <div className={styles.deliveryRow}>
+        <span>Delivery</span>
+        <strong>{pack.delivery}</strong>
+      </div>
+      <p className={styles.fine}>
+        Delivery time starts once we have your payment and your complete footage and details.
+      </p>
+    </div>
   );
 }

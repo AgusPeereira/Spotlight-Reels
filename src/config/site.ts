@@ -8,13 +8,14 @@ export type PackId = 'starter' | 'pro' | 'elite';
 
 export type Pack = {
   id: PackId;
-  name: string;
+  name: string; // tiene que ser igual a la opción de "Package" del Google Form
   price: number; // en USD, sin símbolo
   outcome: string; // la frase de resultado que va debajo del precio
   includes: string[]; // cada ítem es una línea de la lista
   delivery: string;
   badge?: string; // ej. "MOST POPULAR"; dejalo vacío o borralo si no lleva
   featured?: boolean; // true = tarjeta destacada
+  hypeCut?: boolean; // true = incluye Hype Cut: en el pedido se pregunta por el estilo
   // Link de pago de PayPal. Si lo dejás vacío (''), el botón de pago
   // cambia solo a "Request a PayPal invoice" (Plan B por email).
   paypalUrl: string;
@@ -39,22 +40,63 @@ export const site = {
   url: siteUrl,
 
   // Página de regreso para tus links de PayPal, si tu cuenta lo permite.
-  // Usá una por paquete para que el formulario sepa qué compró:
-  //   Starter → https://TU-WEB/thank-you?pack=starter
-  //   Pro     → https://TU-WEB/thank-you?pack=pro
-  //   Elite   → https://TU-WEB/thank-you?pack=elite
   thankYouUrl: `${siteUrl}/thank-you`,
 
-  // Formulario de pedido (Google Form). Si lo dejás vacío, la página
-  // /thank-you dice "We'll email you the order form within 1 hour."
+  // Link directo al Google Form. En /thank-you queda como respaldo para quien
+  // pagó sin completar sus datos en la web. Vacío = "We'll email you the order form".
   orderFormUrl: 'https://forms.gle/RcXCgvcfkMR6ntLv8',
 
-  // OPCIONAL: que el formulario se abra con el paquete ya elegido.
-  // Se completa siguiendo registro/COMO-ARMAR-EL-REGISTRO.md (paso 3).
-  // Si lo dejás vacío, se usa orderFormUrl tal cual.
-  orderFormPrefill: {
-    url: '', // link largo: https://docs.google.com/forms/d/e/.../viewform
-    packEntryId: '', // ej. 'entry.123456789' (la pregunta "Package")
+  // Pedido por etapas (/order/...): la web manda las respuestas a este Google Form.
+  // IMPORTANTE: las opciones tienen que ser IGUALES a las del formulario. Si cambiás
+  // algo acá o en Google, ejecutá "npm run check-form" para ver si siguen coincidiendo.
+  orderForm: {
+    sendUrl:
+      'https://docs.google.com/forms/d/e/1FAIpQLScORmRTUf8WRFuL-U7hpNIG0zmE5JsxStFJRG0gpaSzes5vhA/formResponse',
+
+    // Opciones que se muestran en la web
+    feet: ['Right', 'Left', 'Both'],
+    leagues: ['ECNL', 'MLS NEXT', 'Girls Academy', 'High school', 'Other'],
+    levels: ['College', 'Semi-professional', 'Professional'],
+    gradYears: ['2027', '2028', '2029', '2030', '2031', 'Other'],
+    portfolio: [
+      'Yes, Spotlight Reels can share the videos on its Instagram and website',
+      'No, keep them private',
+    ],
+    agreement:
+      "I am the player, or the player's parent or legal guardian if the player is under 18, and I agree to the Terms of Service and the Privacy Policy, including the transfer of my data to service providers outside Uruguay.",
+    rights: "I confirm I have the right to use the footage and photos I'm sending.",
+
+    // Número interno de cada pregunta en Google (cambia solo si borrás la pregunta)
+    fields: {
+      buyerName: 1355929518,
+      pack: 1506116322,
+      payment: 1263714775, // "PayPal transaction ID": la web pone acá el número de pedido
+      playerName: 2102076852,
+      positions: 259399653,
+      foot: 959588936,
+      height: 1977227949,
+      club: 1498678620,
+      leagues: 1670505365,
+      level: 178018320,
+      gradYear: 189784470,
+      highSchool: 61651829,
+      gpa: 309545423,
+      testScore: 1214150713,
+      cardEmail: 1480489307,
+      cardPhone: 1350251612,
+      cardInstagram: 410526209,
+      footage: 143684422,
+      jerseys: 1387680423,
+      plays: 47856469,
+      photos: 2065175578,
+      deadline: 921950657,
+      style: 116403688,
+      under18: 1744056839,
+      guardian: 524928076,
+      agreement: 1353476675,
+      portfolio: 457151672,
+      rights: 1689796066,
+    },
   },
 
   email: 'spotlightreels0108@gmail.com',
@@ -93,6 +135,7 @@ export const site = {
       delivery: '48 hours',
       badge: 'MOST POPULAR',
       featured: true,
+      hypeCut: true,
       paypalUrl: 'https://www.paypal.com/ncp/payment/TA88KR9S9P92E',
     },
     {
@@ -106,6 +149,7 @@ export const site = {
         '3 extra social clips',
       ],
       delivery: '7 days',
+      hypeCut: true,
       paypalUrl: 'https://www.paypal.com/ncp/payment/UJLYZ5P856NWL',
     },
   ] as Pack[],
@@ -142,7 +186,7 @@ export const site = {
   legal: {
     operator: 'Guillermo Pereira Letrizón',
     location: 'Salto, Uruguay',
-    updated: 'October 19, 2026', // cambiá la fecha cada vez que edites una política
+    updated: 'December 28, 2026', // cambiá la fecha cada vez que edites una política
   },
 
   // Aviso en las páginas legales de que los textos están en revisión.
@@ -153,15 +197,4 @@ export const site = {
 // Busca un paquete por su id (devuelve undefined si no existe)
 export function getPack(id: string | undefined | null): Pack | undefined {
   return site.packs.find((p) => p.id === id);
-}
-
-// Link al formulario de pedido. Si sabemos el paquete y está configurado
-// orderFormPrefill, el formulario se abre con ese paquete ya marcado.
-export function orderFormLink(pack?: Pack): string {
-  const { url, packEntryId } = site.orderFormPrefill;
-  if (pack && url.trim() && packEntryId.trim()) {
-    const base = url.trim().split('?')[0]; // por si el link ya trae "?usp=..."
-    return `${base}?usp=pp_url&${packEntryId.trim()}=${encodeURIComponent(pack.name)}`;
-  }
-  return site.orderFormUrl;
 }

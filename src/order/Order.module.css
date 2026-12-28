@@ -1,0 +1,417 @@
+/* Compra por etapas (/order/...) */
+
+.page {
+  padding-top: clamp(1rem, 3vw, 2rem);
+  padding-bottom: var(--section-y);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: clamp(0.75rem, 3vw, 1.5rem);
+  padding: 0.6rem 0;
+  color: var(--bench);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.layout {
+  display: grid;
+  gap: 2.5rem;
+}
+.layout > * {
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+}
+.title {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  overflow-wrap: anywhere;
+}
+.price {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1;
+}
+.price span {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--bench);
+}
+
+/* ----- Barra de etapas ----- */
+
+.progress {
+  margin: 1.25rem 0 1rem;
+}
+.progressText {
+  margin-bottom: 0.35rem;
+  color: var(--bench);
+}
+.progressText strong {
+  color: var(--chalk);
+}
+.progress ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+}
+.progress button {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  border: 0;
+  background: none;
+  color: var(--bench);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.progress button:not(:disabled) {
+  cursor: pointer;
+}
+.bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--graphite);
+  transition: background-color 250ms ease;
+}
+.progress li:not([data-state='next']) .bar {
+  background: var(--neon);
+}
+.progress li[data-state='current'] .stepName {
+  color: var(--chalk);
+  font-weight: 600;
+}
+
+/* ----- Caja del formulario ----- */
+
+.box {
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--graphite);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--ink-raised);
+}
+.stepTitle {
+  font-size: var(--size-h3);
+  outline: none; /* recibe el foco al cambiar de etapa, no hace falta marcarlo */
+}
+.stepBody {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  animation: stepIn 220ms var(--ease-out);
+}
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.stepBody > * {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.actions button[type='submit'] {
+  flex: 1;
+}
+
+/* ----- Campos ----- */
+
+.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.pair {
+  display: grid;
+  gap: 1.5rem;
+}
+.label {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+}
+.optional {
+  margin-left: 0.25rem;
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--bench);
+}
+.hint {
+  margin: -0.25rem 0 0.55rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--bench);
+}
+.input,
+.choice input,
+.check input {
+  scroll-margin-block: calc(var(--header-h) + 5rem); /* que el encabezado no tape el campo */
+}
+.input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid #6a726d; /* contraste suficiente para ver el borde */
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--chalk);
+  line-height: 1.4;
+  resize: vertical;
+  transition: border-color 150ms ease;
+}
+.input:focus {
+  border-color: var(--neon);
+}
+.input[aria-invalid='true'] {
+  border-color: #ff8a7a;
+}
+.error {
+  margin-top: 0.45rem;
+  color: #ff8a7a;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.groupTitle {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--graphite);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 50px;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid #6a726d;
+  border-radius: 10px;
+  background: var(--ink);
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.choice:has(input:checked) {
+  border-color: var(--neon);
+  background: var(--neon-soft);
+}
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--neon);
+  outline-offset: 3px;
+}
+.choice input:focus-visible {
+  outline: none;
+}
+.choice input,
+.check input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--neon);
+  cursor: pointer;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check input {
+  margin-top: 0.15rem;
+}
+.docs {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+/* ----- Pago ----- */
+
+.review li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--graphite);
+}
+.review li:first-child {
+  padding-top: 0;
+}
+.review li > div {
+  min-width: 0;
+}
+.review p {
+  color: var(--bench);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.edit {
+  align-self: flex-start;
+  padding: 0.5rem 0.25rem;
+  margin: -0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--neon);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.secure {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--bench);
+  text-align: center;
+}
+.alert {
+  padding: 1rem;
+  border: 1.5px solid #ff8a7a;
+  border-radius: 10px;
+}
+.number {
+  color: var(--neon);
+  white-space: nowrap;
+}
+
+/* ----- Resumen del paquete ----- */
+
+.side {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+.summary {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid var(--graphite);
+  border-radius: var(--radius);
+}
+.outcome {
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+.subhead {
+  margin: 1.25rem 0 0.75rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.3;
+  color: var(--bench);
+}
+.includes {
+  display: grid;
+  gap: 0.55rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--graphite);
+}
+.includes li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.includes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 13px;
+  height: 7px;
+  border: 2px solid var(--neon);
+  border-radius: 50%;
+}
+.deliveryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.deliveryRow > span {
+  color: var(--bench);
+}
+.fine {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--bench);
+}
+
+@media (max-width: 479px) {
+  /* En celular alcanza con el texto "Step 2 of 5: Video" */
+  .stepName {
+    display: none;
+  }
+  .choice {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 560px) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .back:hover,
+  .progress button:not(:disabled):hover {
+    color: var(--chalk);
+  }
+  .choice:hover,
+  .input:hover {
+    border-color: var(--chalk);
+  }
+  .choice:has(input:checked):hover,
+  .input:focus {
+    border-color: var(--neon);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stepBody {
+    animation: none;
+  }
+}

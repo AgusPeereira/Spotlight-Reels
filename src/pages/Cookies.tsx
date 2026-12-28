@@ -18,6 +18,10 @@ export default function Cookies() {
         <li>We don’t use analytics, advertising pixels or social media trackers.</li>
         <li>Our fonts are hosted on our own website.</li>
         <li>
+          When you place an order, your browser tab remembers your order number and pack until you
+          close it, so you can come back from PayPal. It doesn’t store personal details.
+        </li>
+        <li>
           Example videos use YouTube’s privacy-enhanced mode and only load when you press play.
           Once you play a video, YouTube’s own privacy policy applies.
         </li>

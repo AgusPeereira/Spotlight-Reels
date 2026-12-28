@@ -43,9 +43,9 @@ export default function Terms() {
 
       <h2>3. Your footage and details</h2>
       <p>
-        After paying, you complete our order form with your details and a link to your footage.
-        Delivery time starts once we have your complete footage and details. If something is
-        missing or can’t be used, we will tell you within 12 hours and before we start. Your order
+        You complete our order form with your details and a link to your footage, and then you pay.
+        Your order is confirmed once your payment is complete. Delivery time starts once we have
+        your payment and your complete footage and details. If something is missing or can’t be used, we will tell you within 12 hours and before we start. Your order
         stays open for 6 months from the payment date; if we don’t receive your footage in that
         time, the order expires.
       </p>
@@ -53,7 +53,7 @@ export default function Terms() {
       <h2>4. Delivery</h2>
       <p>
         We deliver your videos by download link to the email you gave us. Delivery times are
-        counted in calendar days and hours from the moment your material is complete. If we expect
+        counted in calendar days and hours from the moment we have your payment and your complete material. If we expect
         a delay, we will tell you before the deadline.
       </p>
 

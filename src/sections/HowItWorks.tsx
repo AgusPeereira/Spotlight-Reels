@@ -8,8 +8,8 @@ const steps = [
     title: 'DM us “VIDEO” or pick a pack.',
     text: 'Tell us your position, grad year and goal.',
   },
-  { title: 'Pay securely with PayPal.', text: '' },
-  { title: 'Fill a 5-minute form.', text: 'Share your footage link and your details.' },
+  { title: 'Tell us about the player.', text: 'Share your details and your footage link. It takes about 5 minutes.' },
+  { title: 'Pay securely with PayPal.', text: 'With your PayPal account or a card.' },
   { title: 'Get your videos.', text: 'Ready in 48 hours, with edits included.' },
 ];
 

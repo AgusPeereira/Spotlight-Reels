@@ -10,7 +10,7 @@ export default function Refunds() {
       description="All sales are final, except in the cases listed in this policy."
     >
       <p>
-        Every video is made by hand, for one player, starting the moment you send your footage.
+        Every video is made by hand, for one player, starting the moment your order is paid and your footage is complete.
         Because of that,{' '}
         <strong>all sales are final and we don’t offer refunds once an order is paid</strong>,
         except in the cases below.
@@ -20,7 +20,7 @@ export default function Refunds() {
       <ul>
         <li>
           we don’t deliver your videos within 7 days after the promised delivery time, counted
-          from when your footage was complete;
+          from when we had your payment and your complete footage;
         </li>
         <li>you were charged twice for the same order (we refund the duplicate);</li>
         <li>

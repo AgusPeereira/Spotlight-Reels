@@ -61,7 +61,7 @@ export default function Packages() {
         </ul>
 
         <p className={styles.note}>
-          Delivery time starts once we have your complete footage and details.
+          Delivery time starts once we have your payment and your complete footage and details.
         </p>
       </div>
     </section>

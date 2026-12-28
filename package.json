@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check-form": "node scripts/check-form.ts"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",

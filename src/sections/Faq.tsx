@@ -12,7 +12,7 @@ const faqs = [
     a: 'No one honestly can. We make sure coaches see your best.',
   },
   { q: 'Can I post it?', a: 'Yes. The Hype Cut is made for social media.' },
-  { q: 'Players under 18?', a: 'A parent or guardian fills out the order form.' },
+  { q: 'Players under 18?', a: 'A parent or guardian places the order.' },
   {
     q: 'How do I pay?',
     a: 'Securely through PayPal, with a PayPal account or a debit/credit card.',

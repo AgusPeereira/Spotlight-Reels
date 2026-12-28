@@ -22,10 +22,12 @@ export default function Privacy() {
           name, email, the amount and a transaction ID. We never see your card or bank details.
         </li>
         <li>
-          <strong>In the order form:</strong> the parent or guardian’s name and email; the
-          player’s name, position, graduation year, club or school, and the details you choose to
+          <strong>In the order form:</strong> the name and email of the person who orders; the
+          parent or guardian’s name if the player is under 18; the player’s name, position, graduation year, club or school, and the details you choose to
           show on the player card (for example height, stats or contact info); links to your
-          footage and any photos you send.
+          footage and any photos you send. We receive these details when you tap the payment
+          button, even if you don’t finish the payment. Our website doesn’t keep a copy: they go
+          straight to our Google order form.
         </li>
         <li>
           <strong>When you write to us:</strong> the messages and contact details you send by
