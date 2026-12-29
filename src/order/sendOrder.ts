@@ -12,7 +12,7 @@ function cleanLinks(text: string) {
 }
 
 // Arma las respuestas con el formato que espera el Google Form
-export function buildAnswers(d: OrderData, pack: Pack, orderNumber: string) {
+export function buildAnswers(d: OrderData, pack: Pack, orderNumber: string, price: number) {
   const f = site.orderForm.fields;
   const answers = new URLSearchParams();
   const add = (field: number, value: string) => {
@@ -29,7 +29,8 @@ export function buildAnswers(d: OrderData, pack: Pack, orderNumber: string) {
   answers.append('emailAddress', d.buyerEmail.trim());
   add(f.buyerName, d.buyerName);
   add(f.pack, pack.name);
-  add(f.payment, `Order ${orderNumber} (paid after the form)`);
+  // La planilla saca de acá el precio que se cobró (con o sin promo)
+  add(f.payment, `Order ${orderNumber} · $${price} (paid after the form)`);
 
   add(f.playerName, d.playerName);
   add(f.positions, d.positions);
@@ -76,8 +77,8 @@ export function buildAnswers(d: OrderData, pack: Pack, orderNumber: string) {
 // Manda el pedido al Google Form. Falla (y avisamos al cliente) si no hay conexión.
 // Google no deja leer su respuesta desde otra web ("no-cors"): por eso la web valida
 // todo antes de mandar, y existe `npm run check-form`.
-export async function sendOrder(d: OrderData, pack: Pack, orderNumber: string) {
-  const answers = buildAnswers(d, pack, orderNumber);
+export async function sendOrder(d: OrderData, pack: Pack, orderNumber: string, price: number) {
+  const answers = buildAnswers(d, pack, orderNumber, price);
 
   // Con `npm run dev` no se manda nada, así las pruebas no ensucian tu planilla
   if (import.meta.env.DEV) {

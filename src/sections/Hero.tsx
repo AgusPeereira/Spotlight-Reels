@@ -1,11 +1,13 @@
 import { Link } from 'react-router';
 import { site } from '../config/site';
+import { getOffer, usePromo } from '../promo';
 import Beam from '../components/Beam';
 import styles from './Hero.module.css';
 
 // 1. Hero: lo primero que ve el padre al entrar
 export default function Hero() {
-  const lowestPrice = Math.min(...site.packs.map((p) => p.price));
+  const promo = usePromo();
+  const lowestPrice = Math.min(...site.packs.map((p) => getOffer(p, promo).price));
 
   return (
     <section className={styles.hero} aria-labelledby="hero-title">

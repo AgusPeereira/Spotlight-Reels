@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getPack, type Pack } from '../config/site';
+import { getOffer, usePromo } from '../promo';
 import { useSeo } from '../hooks/useSeo';
 import ContactHelp from '../components/ContactHelp';
 import {
@@ -11,6 +12,7 @@ import {
   validateStep,
   type OrderData,
   type OrderErrors,
+  type SentOrder,
 } from '../order/orderData';
 import { FootageStep, PermissionsStep, PlayerStep, VideoStep } from '../order/steps';
 import PaymentStep, { OrderSent } from '../order/PaymentStep';
@@ -40,15 +42,19 @@ function OrderContent({ pack }: { pack: Pack }) {
   const [data, setData] = useState<OrderData>(emptyOrder);
   const [errors, setErrors] = useState<OrderErrors>({});
   const [reached, setReached] = useState(0); // hasta qué etapa llegó
-  const [sentNumber, setSentNumber] = useState(() => {
-    const sent = readSentOrder();
-    return sent?.pack === pack.id && !sent.paid ? sent.number : '';
+  // Pedido ya mandado que falta pagar (por ejemplo, si vuelve de PayPal)
+  const [sent, setSent] = useState<SentOrder | null>(() => {
+    const saved = readSentOrder();
+    return saved?.pack === pack.id && !saved.paid ? saved : null;
   });
+  const promoOn = usePromo();
+  const promo = sent ? !!sent.promo : promoOn;
+  const { price, regularPrice } = getOffer(pack, promo);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   // La etapa va en el historial: el botón "atrás" del celular vuelve una etapa
   const wanted = Number(location.state?.step ?? 0);
-  const step = sentNumber ? PAYMENT : Math.min(wanted, reached);
+  const step = sent ? PAYMENT : Math.min(wanted, reached);
 
   // Al cambiar de etapa, el lector de pantalla y el teclado siguen desde el título
   const lastStep = useRef(step);
@@ -59,7 +65,7 @@ function OrderContent({ pack }: { pack: Pack }) {
   }, [step]);
 
   // Aviso del navegador si cierra o recarga con datos sin mandar
-  const unsaved = data !== emptyOrder && !sentNumber;
+  const unsaved = data !== emptyOrder && !sent;
   useEffect(() => {
     if (!unsaved) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -110,7 +116,7 @@ function OrderContent({ pack }: { pack: Pack }) {
 
   function restart() {
     clearSentOrder();
-    setSentNumber('');
+    setSent(null);
     setData(emptyOrder);
     setReached(0);
     navigate(location.pathname, { replace: true });
@@ -121,7 +127,7 @@ function OrderContent({ pack }: { pack: Pack }) {
     'What is the video for?',
     'Share your footage',
     'Your details',
-    sentNumber ? 'Finish your payment' : 'Review and pay',
+    sent ? 'Finish your payment' : 'Review and pay',
   ];
   const stepProps = { data, errors, set, pack };
 
@@ -138,11 +144,17 @@ function OrderContent({ pack }: { pack: Pack }) {
               {pack.name} <em>pack</em>
             </h1>
             <strong className={styles.price}>
-              ${pack.price} <span>USD</span>
+              {regularPrice && (
+                <>
+                  <span className="sr-only">Regular price </span>
+                  <s>${regularPrice}</s>{' '}
+                </>
+              )}
+              ${price} <span>USD</span>
             </strong>
           </div>
 
-          <Progress step={step} canGoBack={!sentNumber} goTo={goTo} />
+          <Progress step={step} canGoBack={!sent} goTo={goTo} />
 
           <form
             className={styles.box}
@@ -162,14 +174,14 @@ function OrderContent({ pack }: { pack: Pack }) {
               {step === 2 && <FootageStep {...stepProps} />}
               {step === 3 && <PermissionsStep {...stepProps} />}
               {step === PAYMENT &&
-                (sentNumber ? (
-                  <OrderSent number={sentNumber} pack={pack} onRestart={restart} />
+                (sent ? (
+                  <OrderSent order={sent} pack={pack} onRestart={restart} />
                 ) : (
-                  <PaymentStep data={data} pack={pack} goTo={goTo} isComplete={isComplete} onSent={setSentNumber} />
+                  <PaymentStep data={data} pack={pack} promo={promo} goTo={goTo} isComplete={isComplete} onSent={setSent} />
                 ))}
             </div>
 
-            {!sentNumber && (
+            {!sent && (
               <div className={styles.actions}>
                 {step > 0 && (
                   <button type="button" className="btn btn-secondary" onClick={() => goTo(step - 1)}>

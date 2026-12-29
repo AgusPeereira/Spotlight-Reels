@@ -2,7 +2,7 @@
 // No aparece en la web publicada.
 import { currentFixture, fixtureNames } from './fixtures';
 
-const labels = { demo: 'Demo data', worst: 'Worst case', empty: 'No links', one: 'One' };
+const labels = { demo: 'Demo data', worst: 'Worst case', empty: 'No links', one: 'One', promo: 'Promo' };
 
 export default function DataToggle() {
   const active = currentFixture();

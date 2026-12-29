@@ -63,6 +63,19 @@
   overflow-wrap: anywhere;
 }
 
+/* Precio normal tachado, mientras dura la promo */
+.promo {
+  margin-top: 0.75rem;
+  margin-bottom: -0.35rem;
+  color: var(--bench);
+  font-size: 1.125rem;
+}
+.promo strong {
+  margin-left: 0.35rem;
+  font-weight: 600;
+  color: var(--neon);
+}
+
 .price {
   display: flex;
   align-items: flex-start;

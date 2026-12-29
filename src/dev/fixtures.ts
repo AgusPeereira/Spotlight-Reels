@@ -5,7 +5,7 @@ import type { site as Site } from '../config/site';
 
 type SiteConfig = typeof Site;
 
-export const fixtureNames = ['demo', 'worst', 'empty', 'one'] as const;
+export const fixtureNames = ['demo', 'worst', 'empty', 'one', 'promo'] as const;
 export type FixtureName = (typeof fixtureNames)[number];
 
 // Se lee una sola vez al cargar (los links internos no llevan ?data=)
@@ -34,6 +34,7 @@ export function applyFixture(site: SiteConfig) {
         price: 97,
         outcome: "Get on coaches' radar before the spring ID camp and showcase season starts.",
         paypalUrl: '', // Plan B: factura por email
+        promoPaypalUrl: '',
       },
       {
         ...site.packs[1],
@@ -70,8 +71,13 @@ export function applyFixture(site: SiteConfig) {
 
   if (name === 'empty') {
     // Ningún link configurado: todo tiene que funcionar por el Plan B
-    site.packs = site.packs.map((p) => ({ ...p, paypalUrl: '' }));
+    site.packs = site.packs.map((p) => ({ ...p, paypalUrl: '', promoPaypalUrl: '' }));
     site.orderFormUrl = '';
+  }
+
+  if (name === 'promo') {
+    // La promo activa, con los links normales de PayPal (solo para ver el diseño)
+    site.packs = site.packs.map((p) => ({ ...p, promoPaypalUrl: p.paypalUrl }));
   }
 
   if (name === 'one') {

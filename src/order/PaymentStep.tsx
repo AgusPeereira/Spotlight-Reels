@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
 import { site, type Pack } from '../config/site';
-import { newOrderNumber, OTHER, saveSentOrder, type OrderData } from './orderData';
+import { getOffer } from '../promo';
+import { newOrderNumber, OTHER, saveSentOrder, type OrderData, type SentOrder } from './orderData';
 import { sendOrder } from './sendOrder';
 import { Check } from './fields';
 import styles from './Order.module.css';
@@ -10,14 +11,16 @@ import styles from './Order.module.css';
 type Props = {
   data: OrderData;
   pack: Pack;
+  promo: boolean;
   goTo: (step: number) => void;
   isComplete: () => boolean; // revisa todas las etapas antes de mandar
-  onSent: (orderNumber: string) => void;
+  onSent: (order: SentOrder) => void;
 };
 
 // Última etapa: repasar, aceptar la política de reembolsos y pagar.
 // Al tocar "Pay" se manda el pedido al Google Form y después se abre PayPal.
-export default function PaymentStep({ data, pack, goTo, isComplete, onSent }: Props) {
+export default function PaymentStep({ data, pack, promo, goTo, isComplete, onSent }: Props) {
+  const { price, paypalUrl } = getOffer(pack, promo);
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
@@ -43,16 +46,17 @@ export default function PaymentStep({ data, pack, goTo, isComplete, onSent }: Pr
     setSending(true);
     setSendFailed(false);
     try {
-      await sendOrder(data, pack, orderNumber);
+      await sendOrder(data, pack, orderNumber, price);
     } catch {
       setSendFailed(true);
       setSending(false);
       return;
     }
-    saveSentOrder({ number: orderNumber, pack: pack.id });
+    const sent = { number: orderNumber, pack: pack.id, promo };
+    saveSentOrder(sent);
     // flushSync: apaga el aviso de "¿salir del sitio?" antes de abrir PayPal
-    flushSync(() => onSent(orderNumber));
-    if (pack.paypalUrl) window.location.assign(pack.paypalUrl);
+    flushSync(() => onSent(sent));
+    if (paypalUrl) window.location.assign(paypalUrl);
   }
 
   return (
@@ -97,36 +101,39 @@ export default function PaymentStep({ data, pack, goTo, isComplete, onSent }: Pr
       )}
 
       <button type="button" className="btn btn-primary btn-lg btn-block" onClick={pay} aria-disabled={sending}>
-        {sending ? 'Sending your order…' : pack.paypalUrl ? `Pay $${pack.price} with PayPal` : 'Request a PayPal invoice'}
+        {sending ? 'Sending your order…' : paypalUrl ? `Pay $${price} with PayPal` : 'Request a PayPal invoice'}
       </button>
       <p className={styles.secure}>
-        {pack.paypalUrl
+        {paypalUrl
           ? 'We send your order details, then PayPal opens. Pay with your PayPal account or a card.'
-          : `We’ll email you a PayPal invoice for $${pack.price} USD.`}
+          : `We’ll email you a PayPal invoice for $${price} USD.`}
       </p>
     </>
   );
 }
 
 // Lo que ve el cliente si ya mandó el pedido (por ejemplo, si vuelve de PayPal sin pagar)
-export function OrderSent({ number, pack, onRestart }: { number: string; pack: Pack; onRestart: () => void }) {
+export function OrderSent({ order, pack, onRestart }: { order: SentOrder; pack: Pack; onRestart: () => void }) {
+  // Se respeta el precio con el que hizo el pedido, aunque la promo haya terminado
+  const { price, paypalUrl } = getOffer(pack, !!order.promo);
+
   return (
     <>
       <p>
-        We have your details. Your order number is <strong className={styles.number}>{number}</strong>.
+        We have your details. Your order number is <strong className={styles.number}>{order.number}</strong>.
       </p>
-      {pack.paypalUrl ? (
+      {paypalUrl ? (
         <>
           <p className="muted">Your order starts once your payment is complete.</p>
-          <a href={pack.paypalUrl} className="btn btn-primary btn-lg btn-block">
-            Pay ${pack.price} with PayPal
+          <a href={paypalUrl} className="btn btn-primary btn-lg btn-block">
+            Pay ${price} with PayPal
           </a>
           <Link to={`/thank-you?pack=${pack.id}`} className="btn btn-secondary btn-lg btn-block">
             I’ve already paid
           </Link>
         </>
       ) : (
-        <p>We’ll email you a PayPal invoice for ${pack.price} USD. Your order starts once it’s paid.</p>
+        <p>We’ll email you a PayPal invoice for ${price} USD. Your order starts once it’s paid.</p>
       )}
       <p className={styles.secure}>
         Need to change something? Write to us with your order number.{' '}

@@ -40,6 +40,11 @@
   font-size: clamp(2rem, 5vw, 2.75rem);
   line-height: 1;
 }
+.price s {
+  margin-right: 0.35rem;
+  font-size: 0.65em;
+  color: var(--bench);
+}
 .price span {
   font-family: var(--font-body);
   font-size: 0.875rem;

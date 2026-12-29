@@ -105,10 +105,11 @@ export function newOrderNumber() {
 }
 
 // ----- Pedido ya enviado -----
-// La pestaña recuerda solo el número, el paquete y si volvió de pagar (ningún dato personal), para que
+// La pestaña recuerda solo el número, el paquete, si volvió de pagar y si pidió con la
+// promo (ningún dato personal), para que
 // el cliente pueda volver de PayPal sin completar todo otra vez.
 const KEY = 'sr-order';
-export type SentOrder = { number: string; pack: Pack['id']; paid?: boolean };
+export type SentOrder = { number: string; pack: Pack['id']; paid?: boolean; promo?: boolean };
 
 export function saveSentOrder(order: SentOrder) {
   try {

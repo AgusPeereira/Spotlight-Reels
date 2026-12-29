@@ -1,10 +1,13 @@
 import { Link } from 'react-router';
 import { site } from '../config/site';
+import { getOffer, promoEndText, usePromo } from '../promo';
 import LegalPage, { operatedBy } from '../components/LegalPage';
 
 // Términos del servicio (texto de "Spotlight Reels: políticas legales de la web").
 // Los paquetes y precios salen de site.ts.
 export default function Terms() {
+  const promo = usePromo();
+
   return (
     <LegalPage
       title="Terms of Service"
@@ -33,13 +36,17 @@ export default function Terms() {
         {site.packs.map((p) => (
           <li key={p.id}>
             <strong>
-              {p.name} (${p.price}):
+              {p.name} (${getOffer(p, promo).price}
+              {promo && `, regular price $${p.price}`}):
             </strong>{' '}
             {p.includes.join(' · ')}. Delivery in {p.delivery}.
           </li>
         ))}
       </ul>
-      <p>Prices are in US dollars and are processed by PayPal.</p>
+      <p>
+        Prices are in US dollars and are processed by PayPal.
+        {promo && ` The ${site.promo.text} offer applies to orders placed by ${promoEndText()}.`}
+      </p>
 
       <h2>3. Your footage and details</h2>
       <p>

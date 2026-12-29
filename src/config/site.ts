@@ -19,6 +19,9 @@ export type Pack = {
   // Link de pago de PayPal. Si lo dejás vacío (''), el botón de pago
   // cambia solo a "Request a PayPal invoice" (Plan B por email).
   paypalUrl: string;
+  // Precio y link de PayPal mientras dura la promo (ver "promo" más abajo)
+  promoPrice?: number;
+  promoPaypalUrl?: string;
 };
 
 export type Example = {
@@ -109,6 +112,14 @@ export const site = {
     dmUrl: 'https://ig.me/m/spotlightreels.us', // abre directo los mensajes
   },
 
+  // Promo por tiempo limitado: muestra la cuenta regresiva y los precios rebajados.
+  // Se prende cuando los 3 paquetes tienen promoPrice y promoPaypalUrl, y se apaga
+  // sola en la fecha "ends". Para cortarla antes, poné una fecha que ya pasó.
+  promo: {
+    text: '10% off',
+    ends: '2027-01-15T23:59:59-05:00', // -05:00 = hora de Nueva York en invierno (en verano, -04:00)
+  },
+
   packs: [
     {
       id: 'starter',
@@ -122,6 +133,8 @@ export const site = {
       ],
       delivery: '48 hours',
       paypalUrl: 'https://www.paypal.com/ncp/payment/SLLWFE5VKV3KJ',
+      promoPrice: 87,
+      promoPaypalUrl: 'https://www.paypal.com/ncp/payment/RS6UQCML9MHFL',
     },
     {
       id: 'pro',
@@ -139,6 +152,8 @@ export const site = {
       featured: true,
       hypeCut: true,
       paypalUrl: 'https://www.paypal.com/ncp/payment/TA88KR9S9P92E',
+      promoPrice: 132,
+      promoPaypalUrl: 'https://www.paypal.com/ncp/payment/8AZZHSC2KWS92',
     },
     {
       id: 'elite',
@@ -153,6 +168,8 @@ export const site = {
       delivery: '7 days',
       hypeCut: true,
       paypalUrl: 'https://www.paypal.com/ncp/payment/UJLYZ5P856NWL',
+      promoPrice: 222,
+      promoPaypalUrl: 'https://www.paypal.com/ncp/payment/834P6GN3E2KYU',
     },
   ] as Pack[],
 

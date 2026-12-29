@@ -21,6 +21,14 @@ Abrí el link que aparece (`http://localhost:5173`). Para verla en el celular, c
 | Textos legales | `src/pages/Terms.tsx`, `Privacy.tsx`, `Refunds.tsx` |
 | Colores, tipografías, espacios | `src/styles/tokens.css` |
 
+## Hacer una promo por tiempo limitado
+
+1. En PayPal, creá un link de pago por paquete con el precio rebajado y activá **Auto-return** (pestaña Confirmation) hacia `https://spotlight-reels.vercel.app/payment-received`.
+2. En `site.ts`, poné en cada paquete su `promoPrice` y `promoPaypalUrl`, y en `promo` el texto y la fecha de fin.
+3. Al publicarlo aparecen la cuenta regresiva y los precios rebajados. En la fecha de fin, la web vuelve sola a los precios y links normales.
+
+Si falta el link de algún paquete, la promo no se muestra. Para verla en tu computadora: `?data=promo`.
+
 ## Agregar videos de ejemplo
 
 1. Subí el video a YouTube como **No listado** (con permiso del jugador y de su familia).

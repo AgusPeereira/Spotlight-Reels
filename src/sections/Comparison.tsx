@@ -1,4 +1,5 @@
 import { site } from '../config/site';
+import { getOffer, usePromo } from '../promo';
 import Reveal from '../components/Reveal';
 import Beam from '../components/Beam';
 import styles from './Comparison.module.css';
@@ -12,8 +13,8 @@ const options = [
 ];
 
 // Nuestro rango de precios sale de los paquetes en site.ts
-function priceRange() {
-  const prices = site.packs.map((p) => p.price);
+function priceRange(promo: boolean) {
+  const prices = site.packs.map((p) => getOffer(p, promo).price);
   const min = Math.min(...prices);
   const max = Math.max(...prices);
   return min === max ? `$${min}` : `$${min}–$${max}`;
@@ -35,7 +36,7 @@ const ours = options.length - 1;
 
 // 7. Por qué elegirnos (tabla en computadora, tarjetas en el celular)
 export default function Comparison() {
-  const rows = getRows(priceRange());
+  const rows = getRows(priceRange(usePromo()));
   // Columnas de las otras opciones (todas menos la nuestra)
   const others = options.map((_, i) => i).filter((i) => i !== ours);
 
