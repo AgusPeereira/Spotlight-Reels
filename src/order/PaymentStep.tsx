@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
 import { site, type Pack } from '../config/site';
-import { newOrderNumber, saveSentOrder, type OrderData } from './orderData';
+import { newOrderNumber, OTHER, saveSentOrder, type OrderData } from './orderData';
 import { sendOrder } from './sendOrder';
 import { Check } from './fields';
 import styles from './Order.module.css';
@@ -25,9 +25,10 @@ export default function PaymentStep({ data, pack, goTo, isComplete, onSent }: Pr
   // El número se mantiene si hay que reintentar, para no duplicar el pedido
   const [orderNumber] = useState(newOrderNumber);
 
+  const gradYear = data.gradYear === OTHER ? data.gradYearOther : data.gradYear;
   const review = [
     { step: 0, title: 'Player', lines: [data.playerName, data.positions, data.club] },
-    { step: 1, title: 'Video', lines: [data.level === 'College' && data.gradYear ? `College · Class of ${data.gradYear}` : data.level, data.cardEmail] },
+    { step: 1, title: 'Video', lines: [data.level === 'College' ? `College · Class of ${gradYear}` : data.level, data.cardEmail] },
     { step: 2, title: 'Footage', lines: [data.footage, data.jerseys] },
     { step: 3, title: 'Your details', lines: [data.buyerName, data.buyerEmail] },
   ];

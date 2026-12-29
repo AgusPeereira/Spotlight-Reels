@@ -1,5 +1,8 @@
 import type { Pack } from '../config/site';
 
+// Opción que abre un campo para escribir la respuesta
+export const OTHER = 'Other';
+
 // Todo lo que completa el cliente. Vive solo en memoria mientras la página está
 // abierta: la web no lo guarda en ningún lado.
 export const emptyOrder = {
@@ -10,9 +13,11 @@ export const emptyOrder = {
   height: '',
   club: '',
   leagues: [] as string[],
+  leagueOther: '', // lo que escribe si elige "Other"
   // 2. Video
   level: '',
-  gradYear: '', // solo College, igual que los tres que siguen
+  gradYear: '', // solo College, igual que los cuatro que siguen
+  gradYearOther: '',
   highSchool: '',
   gpa: '',
   testScore: '',
@@ -24,6 +29,7 @@ export const emptyOrder = {
   jerseys: '',
   plays: '',
   photos: '',
+  linksOpen: false, // confirma que sus links abren para cualquiera
   deadline: '',
   style: '', // solo paquetes con Hype Cut
   // 4. Permissions
@@ -59,16 +65,25 @@ export function validateStep(step: number, d: OrderData): OrderErrors {
     need('foot', 'Choose the dominant foot.');
     need('club', 'Enter the current club or team.');
     need('leagues', 'Choose at least one.');
+    if (d.leagues.includes(OTHER)) need('leagueOther', 'Enter the league or level.');
   }
   if (step === 1) {
     need('level', 'Choose a level.');
-    if (d.level === 'College') need('gradYear', 'Choose the graduation year.');
+    if (d.level === 'College') {
+      need('gradYear', 'Choose the graduation year.');
+      if (d.gradYear === OTHER && !/^\d{4}$/.test(d.gradYearOther.trim())) {
+        e.gradYearOther = 'Enter the year with 4 digits, like 2032.';
+      }
+    }
     if (!isEmail(d.cardEmail)) e.cardEmail = 'Enter an email, like name@example.com.';
+    if (d.cardPhone.replace(/\D/g, '').length < 7) e.cardPhone = 'Enter a phone number, with area code.';
+    need('cardInstagram', 'Enter the player’s Instagram. If there isn’t one, write “none”.');
   }
   if (step === 2) {
     if (!hasLink(d.footage)) e.footage = 'Paste at least one link to the footage.';
     need('jerseys', 'Tell us the number and color, so we follow the right player.');
     if (!hasLink(d.photos)) e.photos = 'Paste a link to the photos.';
+    need('linksOpen', 'Make sure your links open, then check this box.');
   }
   if (step === 3) {
     need('buyerName', 'Enter your full name.');

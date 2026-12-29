@@ -54,7 +54,8 @@ export const site = {
     sendUrl:
       'https://docs.google.com/forms/d/e/1FAIpQLScORmRTUf8WRFuL-U7hpNIG0zmE5JsxStFJRG0gpaSzes5vhA/formResponse',
 
-    // Opciones que se muestran en la web
+    // Opciones que se muestran en la web. "Other" abre un campo para escribir
+    // (en Google tiene que ser la opción "Otro", la que deja escribir)
     feet: ['Right', 'Left', 'Both'],
     leagues: ['ECNL', 'MLS NEXT', 'Girls Academy', 'High school', 'Other'],
     levels: ['College', 'Semi-professional', 'Professional'],

@@ -12,7 +12,8 @@ const questions = JSON.parse(raw[1])[1][1].flatMap((q: any[]) =>
   (q[4] ?? []).map((e: any[]) => ({
     title: q[1].trim(),
     id: e[0],
-    options: (e[1] ?? []).map((o: any[]) => o[0]),
+    // o[4] = 1 es el "Otro" de Google que deja escribir: en la web es "Other"
+    options: (e[1] ?? []).map((o: any[]) => (o[4] === 1 ? 'Other' : o[0] === 'Other' ? 'Other (fija, no deja escribir)' : o[0])),
     required: e[2] === 1,
   })),
 );
@@ -30,7 +31,7 @@ const sent: Record<string, string[]> = {
   rights: [options.rights],
 };
 // Preguntas que la web deja vacías en algunos pedidos: en Google no pueden ser obligatorias
-const optional = ['height', 'highSchool', 'gpa', 'testScore', 'cardPhone', 'cardInstagram', 'plays', 'deadline', 'style', 'guardian'];
+const optional = ['height', 'highSchool', 'gpa', 'testScore', 'plays', 'deadline', 'style', 'guardian'];
 
 const problems: string[] = [];
 for (const [name, id] of Object.entries(fields)) {

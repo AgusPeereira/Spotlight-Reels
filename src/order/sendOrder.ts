@@ -1,5 +1,5 @@
 import { site, type Pack } from '../config/site';
-import type { OrderData } from './orderData';
+import { OTHER, type OrderData } from './orderData';
 
 // Deja los links en una sola línea y les agrega "https://" si falta
 function cleanLinks(text: string) {
@@ -18,6 +18,12 @@ export function buildAnswers(d: OrderData, pack: Pack, orderNumber: string) {
   const add = (field: number, value: string) => {
     if (value.trim()) answers.append(`entry.${field}`, value.trim());
   };
+  // "Other" se manda como espera Google: la marca de "Otro" más el texto que escribió
+  const addChoice = (field: number, option: string, otherText: string) => {
+    if (option !== OTHER) return add(field, option);
+    answers.append(`entry.${field}`, '__other_option__');
+    answers.append(`entry.${field}.other_option_response`, otherText.trim());
+  };
   const isCollege = d.level === 'College';
 
   answers.append('emailAddress', d.buyerEmail.trim());
@@ -30,11 +36,11 @@ export function buildAnswers(d: OrderData, pack: Pack, orderNumber: string) {
   add(f.foot, d.foot);
   add(f.height, d.height);
   add(f.club, d.club);
-  d.leagues.forEach((league) => add(f.leagues, league));
+  d.leagues.forEach((league) => addChoice(f.leagues, league, d.leagueOther));
 
   add(f.level, d.level);
   if (isCollege) {
-    add(f.gradYear, d.gradYear);
+    addChoice(f.gradYear, d.gradYear, d.gradYearOther);
     add(f.highSchool, d.highSchool);
     add(f.gpa, d.gpa);
     add(f.testScore, d.testScore);
