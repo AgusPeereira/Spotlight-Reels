@@ -35,8 +35,8 @@ const rows = [
   },
   {
     deliver: 'Edits included',
-    get: 'No risk.',
-    why: 'You won’t be stuck with something you don’t like.',
+    get: 'Done right.',
+    why: 'Tell us what to change and we’ll adjust it.',
   },
 ];
 

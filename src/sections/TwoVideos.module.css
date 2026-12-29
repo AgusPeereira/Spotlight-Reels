@@ -84,6 +84,11 @@
   font-size: 1.125rem;
 }
 
+.note {
+  font-size: 0.875rem;
+  color: var(--bench);
+}
+
 @media (min-width: 760px) {
   .grid {
     grid-template-columns: 1.65fr 1fr;

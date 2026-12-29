@@ -41,6 +41,7 @@ export default function TwoVideos() {
             </h3>
             <p className={styles.for}>The video for you.</p>
             <p className="muted">Vertical, animated and made to share on Instagram or TikTok.</p>
+            <p className={styles.note}>Included with Pro and Elite.</p>
           </Reveal>
         </div>
       </div>
